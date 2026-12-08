@@ -362,3 +362,25 @@ def send_meeting_invitation(meeting, cancelled: bool = False, only: set[str] | N
 			raise_on_error=True,
 		)
 	return internal + external
+
+
+def send_recording_access(request, seminar) -> bool:
+	"""The personal viewing page of a recording (sent at once: the requester is waiting for it)."""
+	from eventmeet.services.recording import viewing_url
+
+	context = {
+		"brand": email_brand(),
+		"contact_email": contact_email(seminar),
+		"seminar": seminar,
+		"request": request,
+		"viewing_url": viewing_url(request),
+		"recording_duration": seminar.get("recording_duration") or "",
+	}
+	return _send(
+		[request.email],
+		_("Recording: {0}").format(seminar.title),
+		"seminar_recording_access",
+		context,
+		request,
+		immediate=True,
+	)

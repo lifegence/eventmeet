@@ -1,0 +1,221 @@
+{
+ "actions": [],
+ "autoname": "format:SRR-{YYYY}-{######}",
+ "creation": "2026-12-08 15:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "description": "Requests to watch a seminar recording. Created only from the public request form; the requester receives a personal viewing link.",
+ "field_order": [
+  "seminar",
+  "attendee_name",
+  "email",
+  "company",
+  "column_break_1",
+  "department",
+  "job_title",
+  "marketing_opt_in",
+  "privacy_consent_at",
+  "viewing_section",
+  "view_count",
+  "first_viewed_at",
+  "last_viewed_at",
+  "access_token",
+  "source_section",
+  "utm_source",
+  "utm_medium",
+  "utm_campaign",
+  "utm_term",
+  "utm_content",
+  "referrer"
+ ],
+ "fields": [
+  {
+   "fieldname": "seminar",
+   "fieldtype": "Link",
+   "label": "Seminar",
+   "options": "Seminar",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "attendee_name",
+   "fieldtype": "Data",
+   "label": "Name",
+   "reqd": 1,
+   "in_list_view": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "email",
+   "fieldtype": "Data",
+   "label": "Email",
+   "options": "Email",
+   "reqd": 1,
+   "in_list_view": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Data",
+   "label": "Company",
+   "in_list_view": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "department",
+   "fieldtype": "Data",
+   "label": "Department",
+   "read_only": 1
+  },
+  {
+   "fieldname": "job_title",
+   "fieldtype": "Data",
+   "label": "Job Title",
+   "read_only": 1
+  },
+  {
+   "fieldname": "marketing_opt_in",
+   "fieldtype": "Check",
+   "label": "Marketing Opt-in",
+   "default": "0",
+   "read_only": 1
+  },
+  {
+   "fieldname": "privacy_consent_at",
+   "fieldtype": "Datetime",
+   "label": "Privacy Consent At",
+   "read_only": 1
+  },
+  {
+   "fieldname": "viewing_section",
+   "fieldtype": "Section Break",
+   "label": "Viewing"
+  },
+  {
+   "fieldname": "view_count",
+   "fieldtype": "Int",
+   "label": "Views",
+   "default": "0",
+   "in_list_view": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "first_viewed_at",
+   "fieldtype": "Datetime",
+   "label": "First Viewed At",
+   "read_only": 1
+  },
+  {
+   "fieldname": "last_viewed_at",
+   "fieldtype": "Datetime",
+   "label": "Last Viewed At",
+   "read_only": 1
+  },
+  {
+   "fieldname": "access_token",
+   "fieldtype": "Data",
+   "label": "Access Token",
+   "hidden": 1,
+   "unique": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "source_section",
+   "fieldtype": "Section Break",
+   "label": "Source",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "utm_source",
+   "fieldtype": "Data",
+   "label": "UTM Source",
+   "read_only": 1
+  },
+  {
+   "fieldname": "utm_medium",
+   "fieldtype": "Data",
+   "label": "UTM Medium",
+   "read_only": 1
+  },
+  {
+   "fieldname": "utm_campaign",
+   "fieldtype": "Data",
+   "label": "UTM Campaign",
+   "read_only": 1
+  },
+  {
+   "fieldname": "utm_term",
+   "fieldtype": "Data",
+   "label": "UTM Term",
+   "read_only": 1
+  },
+  {
+   "fieldname": "utm_content",
+   "fieldtype": "Data",
+   "label": "UTM Content",
+   "read_only": 1
+  },
+  {
+   "fieldname": "referrer",
+   "fieldtype": "Small Text",
+   "label": "Referrer",
+   "read_only": 1
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-08 15:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Seminar",
+ "name": "Seminar Recording Request",
+ "naming_rule": "Expression",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 0,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 0,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Seminar Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 0,
+   "delete": 0,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Seminar Staff",
+   "share": 1,
+   "write": 0
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "attendee_name"
+}

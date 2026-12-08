@@ -1,0 +1,39 @@
+{% extends "templates/web.html" %}
+
+{% block page_content %}
+{% include em.template %}
+{% endblock %}
+
+{% block script %}
+{{ super() }}
+{% include "eventmeet/templates/includes/source_tracking.html" %}
+<script>
+	(function () {
+		const form = document.getElementById("ls-recording-form");
+		if (!form) return;
+		form.addEventListener("submit", function (event) {
+			event.preventDefault();
+			const button = form.querySelector("button[type=submit]");
+			const message = document.getElementById("ls-recording-message");
+			const source = window.eventmeetSource ? window.eventmeetSource() : {};
+			const data = Object.assign({}, source, Object.fromEntries(new FormData(form).entries()));
+			data.seminar = {{ (seminar_name) | tojson }};
+			button.disabled = true;
+			message.textContent = {{ (_("Processing...")) | tojson }};
+			frappe.call({
+				method: "eventmeet.api.public.request_recording",
+				type: "POST",
+				args: data,
+				callback: function () {
+					form.style.display = "none";
+					document.getElementById("ls-recording-done").style.display = "block";
+				},
+				error: function () {
+					button.disabled = false;
+					message.textContent = "";
+				},
+			});
+		});
+	})();
+</script>
+{% endblock %}

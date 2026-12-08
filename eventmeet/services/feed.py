@@ -2,7 +2,8 @@
 
 It carries only what the public seminar pages already show: published seminars, their schedule,
 summary, banner and page URL, whether registration is open and the seat label the display mode
-allows. Seminars whose recording is published also appear in the archive with the recording link.
+allows. Seminars whose recording is published also appear in the archive: with the recording link
+when the recording is public, or with the request page when it requires a request (unlisted videos).
 Nothing about registrants, hosts or join links is included.
 """
 
@@ -12,6 +13,8 @@ from zoneinfo import ZoneInfo
 
 import frappe
 from frappe.utils import get_datetime, get_system_timezone, get_url, now_datetime
+
+from eventmeet.services import recording
 
 UPCOMING_LIMIT = 20
 ARCHIVE_LIMIT = 12
@@ -84,14 +87,20 @@ def archive() -> list[dict]:
 			"status": ["in", ["Open", "Closed", "Completed"]],
 			"ends_at": ["<", now_datetime()],
 		},
-		fields=FIELDS + ["recording_url", "recording_duration"],
+		fields=FIELDS + ["recording_url", "recording_duration", "recording_access"],
 		order_by="starts_at desc",
 		limit=ARCHIVE_LIMIT,
 	)
-	return [
-		{**_base(row), "recording_url": row.recording_url, "recording_duration": row.recording_duration or ""}
-		for row in rows
-	]
+	items = []
+	for row in rows:
+		item = {**_base(row), "recording_duration": row.recording_duration or ""}
+		if recording.access_of(row) == recording.PUBLIC:
+			item.update({"recording_access": "public", "recording_url": row.recording_url})
+		else:
+			# The link of an unlisted recording is never published: visitors request it.
+			item.update({"recording_access": "request", "request_url": recording.request_url(row.name)})
+		items.append(item)
+	return items
 
 
 def build() -> dict:
