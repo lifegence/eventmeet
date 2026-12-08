@@ -329,7 +329,7 @@ class TestImmediateSending(SeminarTestCase):
 		):
 			reg_service.create_registration(seminar.name, "General", "Alice", "alice@example.com")
 		enqueue.assert_called_once()
-		self.assertEqual(enqueue.call_args.args[0], "frappe.email.doctype.email_queue.email_queue.send_now")
+		self.assertEqual(enqueue.call_args.args[0], "eventmeet.services.notifications.send_queued")
 		self.assertEqual(enqueue.call_args.kwargs["name"], "EQ-TEST")
 		self.assertTrue(enqueue.call_args.kwargs["enqueue_after_commit"])
 

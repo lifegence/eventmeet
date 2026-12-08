@@ -152,3 +152,125 @@ class TestRecordingAccess(SeminarTestCase):
 			)
 			with self.assertRaises(frappe.ValidationError):
 				public.request_recording(seminar.name, "Bot", "b@example.co.jp", "ACME", website="x")
+
+
+def registrant(seminar, email, attended=False, status="Confirmed", checked_in=False, **kwargs):
+	doc = frappe.get_doc(
+		{
+			"doctype": "Seminar Registration",
+			"seminar": seminar.name,
+			"attendee_name": kwargs.pop("attendee_name", email.split("@")[0]),
+			"email": email,
+			"company": kwargs.pop("company", "ACME"),
+			"status": status,
+			"access_token": frappe.generate_hash(length=40),
+			**kwargs,
+		}
+	)
+	doc.flags.ignore_validate = True
+	doc.flags.ignore_mandatory = True
+	doc.db_insert()
+	frappe.db.set_value(
+		"Seminar Registration",
+		doc.name,
+		{"attended_online": int(attended), "checked_in": int(checked_in)},
+		update_modified=False,
+	)
+	return doc
+
+
+class TestSendRecordingToRegistrants(SeminarTestCase):
+	def setUp(self):
+		frappe.db.delete("Seminar Recording Request")
+		frappe.db.delete("Seminar Registration")
+		frappe.db.delete("Seminar")
+		feed.clear_cache()
+		self.addCleanup(feed.clear_cache)
+		self.mails = capture_mail(self)
+		self.seminar = ended_seminar()
+		registrant(self.seminar, "a@example.co.jp", attended=True, utm_source="newsletter")
+		registrant(self.seminar, "b@example.co.jp", checked_in=True)
+		registrant(self.seminar, "c@example.co.jp")
+		registrant(self.seminar, "d@example.co.jp", attended=True, status="Cancelled")
+
+	def test_counts_by_audience(self):
+		counts = recording.registrant_counts(self.seminar.name)
+		self.assertEqual(counts["attended"], {"total": 2, "sent": 0})
+		self.assertEqual(counts["absent"], {"total": 1, "sent": 0})
+		self.assertEqual(counts["all"], {"total": 3, "sent": 0})
+
+	def test_sends_personal_pages_to_attendees_only(self):
+		result = recording.send_to_registrants(self.seminar.name, "attended")
+		self.assertEqual(result, {"sent": 2, "skipped": 0})
+		self.assertEqual(
+			sorted(m["recipients"][0] for m in self.mails), ["a@example.co.jp", "b@example.co.jp"]
+		)
+		self.assertIn("Thank you for attending", self.mails[0]["rendered"])
+		req = frappe.get_doc(
+			"Seminar Recording Request", {"seminar": self.seminar.name, "email": "a@example.co.jp"}
+		)
+		self.assertEqual(req.source, "Sent to Registrant")
+		self.assertTrue(req.registration)
+		self.assertTrue(req.last_sent_at)
+		self.assertEqual(req.utm_source, "newsletter")
+		self.assertIn(req.access_token, self.mails[0]["rendered"])
+
+	def test_absent_registrants_get_their_own_wording(self):
+		recording.send_to_registrants(self.seminar.name, "absent")
+		self.assertEqual([m["recipients"][0] for m in self.mails], ["c@example.co.jp"])
+		self.assertIn("could not join on the day", self.mails[0]["rendered"])
+
+	def test_skips_those_who_already_received_it_unless_resend(self):
+		recording.create_request(
+			self.seminar.name, "A", "a@example.co.jp", "ACME", answers={"privacy_consent": "1"}
+		)
+		self.mails.clear()
+		self.assertEqual(recording.send_to_registrants(self.seminar.name, "all"), {"sent": 2, "skipped": 1})
+		self.assertEqual(recording.registrant_counts(self.seminar.name)["all"], {"total": 3, "sent": 3})
+		self.mails.clear()
+		self.assertEqual(
+			recording.send_to_registrants(self.seminar.name, "all", resend=True), {"sent": 3, "skipped": 0}
+		)
+		self.assertEqual(frappe.db.count("Seminar Recording Request", {"seminar": self.seminar.name}), 3)
+
+	def test_requires_a_published_recording(self):
+		frappe.db.set_value("Seminar", self.seminar.name, "publish_recording", 0)
+		with self.assertRaises(frappe.ValidationError):
+			recording.send_to_registrants(self.seminar.name, "attended")
+		self.assertEqual(self.mails, [])
+
+	def test_staff_endpoints_are_for_managers(self):
+		from eventmeet.api import staff
+
+		frappe.set_user("Guest")
+		self.addCleanup(frappe.set_user, "Administrator")
+		with self.assertRaises(frappe.PermissionError):
+			staff.send_recording_to_registrants(self.seminar.name, "all")
+		with self.assertRaises(frappe.PermissionError):
+			staff.recording_registrant_counts(self.seminar.name)
+
+
+class TestImmediateEmail(SeminarTestCase):
+	def test_queued_mail_is_sent_by_eventmeet_job(self):
+		from eventmeet.services import notifications
+
+		with patch("frappe.enqueue") as enqueue:
+			notifications._send_after_commit(frappe._dict(name="EQ-1"))
+		self.assertEqual(enqueue.call_args.args[0], "eventmeet.services.notifications.send_queued")
+
+	def test_send_queued_works_for_a_guest(self):
+		from eventmeet.services import notifications
+
+		record = frappe._dict(status="Not Sent", sent=False)
+		record.send = lambda: record.update(sent=True)
+		frappe.set_user("Guest")
+		self.addCleanup(frappe.set_user, "Administrator")
+		with patch("frappe.email.doctype.email_queue.email_queue.EmailQueue.find", return_value=record):
+			notifications.send_queued("EQ-1")
+		self.assertTrue(record.sent)
+
+	def test_request_page_carries_the_csrf_token_for_signed_in_users(self):
+		self.assertTrue(page(seminar="x").csrf_token)
+		frappe.set_user("Guest")
+		self.addCleanup(frappe.set_user, "Administrator")
+		self.assertEqual(page(seminar="x").csrf_token, "")

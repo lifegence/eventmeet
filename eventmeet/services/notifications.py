@@ -143,13 +143,26 @@ def _send(
 		return False
 
 
+def send_queued(name: str) -> None:
+	"""Send one queued email now (background job; not whitelisted).
+
+	Frappe's own send_now checks that the current user may read the Email Queue, and a job keeps the
+	user that enqueued it: for a guest (a registration or recording request from the website) that
+	check fails and the email waited for the scheduler's queue flush instead."""
+	from frappe.email.doctype.email_queue.email_queue import EmailQueue
+
+	record = EmailQueue.find(name)
+	if record and record.status == "Not Sent":
+		record.send()
+
+
 def _send_after_commit(queue) -> None:
 	name = getattr(queue, "name", None)
 	if not name:
 		return
 	try:
 		frappe.enqueue(
-			"frappe.email.doctype.email_queue.email_queue.send_now",
+			"eventmeet.services.notifications.send_queued",
 			name=name,
 			queue="short",
 			enqueue_after_commit=True,
@@ -364,8 +377,11 @@ def send_meeting_invitation(meeting, cancelled: bool = False, only: set[str] | N
 	return internal + external
 
 
-def send_recording_access(request, seminar) -> bool:
-	"""The personal viewing page of a recording (sent at once: the requester is waiting for it)."""
+def send_recording_access(request, seminar, audience: str | None = None) -> bool:
+	"""The personal viewing page of a recording.
+
+	`audience` is None for a request from the form (sent at once: the requester is waiting for it), or
+	"attended" / "absent" when staff send the recording to the registrants (queued)."""
 	from eventmeet.services.recording import viewing_url
 
 	context = {
@@ -375,6 +391,7 @@ def send_recording_access(request, seminar) -> bool:
 		"request": request,
 		"viewing_url": viewing_url(request),
 		"recording_duration": seminar.get("recording_duration") or "",
+		"audience": audience or "",
 	}
 	return _send(
 		[request.email],
@@ -382,5 +399,5 @@ def send_recording_access(request, seminar) -> bool:
 		"seminar_recording_access",
 		context,
 		request,
-		immediate=True,
+		immediate=audience is None,
 	)

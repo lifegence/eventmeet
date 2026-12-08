@@ -24,3 +24,5 @@ checks listed above.
 
 Note: Frappe's Jinja environment does not auto-escape. All guest-supplied values in web pages
 and emails are rendered with `| e`.
+
+Staff (not guest) endpoints added in 0.7.1: `eventmeet.api.staff.recording_registrant_counts` (GET) and `eventmeet.api.staff.send_recording_to_registrants` (POST) are restricted with `frappe.only_for(Seminar Manager, System Manager)` and also check write permission on the Seminar.

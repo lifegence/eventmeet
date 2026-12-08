@@ -3,7 +3,7 @@
 {% block label %}{{ _("Recording") }}{% endblock %}
 {% block content %}
 <p style="margin: 0 0 12px;">{{ _("Dear {0},").format(request.attendee_name | e) }}</p>
-<p style="margin: 0 0 20px;">{{ _("Thank you for your interest in {0}. You can watch the recording on the following page.").format(seminar.title | e) }}{% if recording_duration %} ({{ recording_duration | e }}){% endif %}</p>
+<p style="margin: 0 0 20px;">{% if audience == "attended" %}{{ _("Thank you for attending {0}. The recording is now available on the following page, so you can watch it again.").format(seminar.title | e) }}{% elif audience == "absent" %}{{ _("Thank you for registering for {0}. For those who could not join on the day, the recording is now available on the following page.").format(seminar.title | e) }}{% else %}{{ _("Thank you for your interest in {0}. You can watch the recording on the following page.").format(seminar.title | e) }}{% endif %}{% if recording_duration %} ({{ recording_duration | e }}){% endif %}</p>
 {{ button(viewing_url, _("Watch the recording"), brand.accent) }}
 <p style="margin: 20px 0 0; font-size: 13px; color: #6b7280;">{{ _("This link is for you. Please do not share it.") }}</p>
 {% endblock %}

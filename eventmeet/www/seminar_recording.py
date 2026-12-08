@@ -13,6 +13,8 @@ def get_context(context):
 	context.metatags = {"robots": "noindex, nofollow"}
 	context.no_breadcrumbs = True
 	context.show_sidebar = False
+	# frappe.call sends this token; without it a signed-in user's POST is refused (CSRFTokenError).
+	context.csrf_token = frappe.sessions.get_csrf_token() if frappe.session.user != "Guest" else ""
 	context.request = None
 	context.seminar = None
 	context.seminar_name = ""  # echoed into the page script only when it names a requestable seminar
