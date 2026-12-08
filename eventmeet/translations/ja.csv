@@ -562,3 +562,22 @@ Fill in the form and we will email you a link to the recording.,以下のフォ�
 Request the recording,録画の視聴を申し込む
 Thank you. We have sent a link to the recording to your email address.,お申し込みありがとうございます。録画の視聴ページをメールでお送りしました。
 The request could not be completed.,お申し込みを完了できませんでした。
+"Thank you for attending {0}. The recording is now available on the following page, so you can watch it again.","{0} にご参加いただき、ありがとうございました。当日の録画を以下のページでご覧いただけます。振り返りにご活用ください。"
+"Thank you for registering for {0}. For those who could not join on the day, the recording is now available on the following page.","{0} にお申し込みいただき、ありがとうございました。当日ご参加いただけなかった方にも、録画を以下のページでご覧いただけるようにしました。"
+Send Recording,録画を送る
+"{0} ({1} people, {2} already sent)",{0}（{1} 人、送信済み {2} 人）
+Send to,送り先
+Did not attend,欠席した人
+All confirmed registrants,確定した申込者全員
+Also send again to those who already received it,送信済みの人にも、もう一度送る
+"Each person receives a personal viewing page by email (no form to fill in). They are listed under Recording Requests with their views. Emails go out within a few minutes.",一人ずつ専用の視聴ページをメールでお送りします（フォームの記入は不要です）。送った相手は「録画の視聴申込」に並び、視聴の有無も分かります。メールは数分以内に送信されます。
+Send,送信
+Everyone in this group has already received the recording.,この対象の全員に、録画は送信済みです。
+Send the recording to {0} people?,{0} 人に録画を送りますか？
+Sent to {0} people ({1} skipped: already received).,{0} 人に送りました（送信済みのため {1} 人は送っていません）。
+Choose who to send the recording to.,録画の送り先を選んでください。
+"Publish the recording first: the seminar must have ended, with a recording URL and ""Show the recording in the archive"" checked.",先に録画を公開してください（セミナーが終了していて、録画の URL が入り、「アーカイブに録画を表示する」にチェックが入っている必要があります）。
+Delivery,届け方
+Request Form,申込フォーム
+Sent to Registrant,申込者へ送信
+Last Sent At,最終送信日時

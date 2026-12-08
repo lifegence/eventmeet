@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.7.1 - 2026-12-08
+
+### Added
+
+- Seminar > Emails > **Send Recording**: email a personal viewing page to the seminar's confirmed registrants, with no
+  form to fill in. Choose who: attended (joined online or checked in), did not attend, or all. Those who already
+  received the recording are skipped unless "send again" is checked. Each sending is kept as a Seminar Recording
+  Request (Delivery = Sent to Registrant, linked to the registration, with views), and the email text differs for
+  attendees ("thank you for attending") and absentees. Staff endpoints `eventmeet.api.staff.recording_registrant_counts`
+  and `send_recording_to_registrants` (Seminar Manager / System Manager).
+- Seminar Recording Request: Delivery (Request Form / Sent to Registrant), Registration and Last Sent At.
+
+### Fixed
+
+- Emails meant to go out right after a guest's registration or recording request waited for the scheduler's queue
+  flush (a few minutes): Frappe's `send_now` job checks the Email Queue permission of the user who enqueued it, which
+  fails for Guest. They are now sent by `eventmeet.services.notifications.send_queued` (a background job, not
+  whitelisted).
+- Submitting the recording request form while signed in failed with a CSRF error (the page did not carry the token).
+
 ## 0.7.0 - 2026-12-08
 
 ### Added

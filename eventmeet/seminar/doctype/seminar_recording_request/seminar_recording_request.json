@@ -16,6 +16,9 @@
   "marketing_opt_in",
   "privacy_consent_at",
   "viewing_section",
+  "source",
+  "registration",
+  "last_sent_at",
   "view_count",
   "first_viewed_at",
   "last_viewed_at",
@@ -165,6 +168,30 @@
    "fieldname": "referrer",
    "fieldtype": "Small Text",
    "label": "Referrer",
+   "read_only": 1
+  },
+  {
+   "fieldname": "source",
+   "fieldtype": "Select",
+   "label": "Delivery",
+   "options": "Request Form\nSent to Registrant",
+   "default": "Request Form",
+   "read_only": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "registration",
+   "fieldtype": "Link",
+   "label": "Registration",
+   "options": "Seminar Registration",
+   "read_only": 1,
+   "depends_on": "registration"
+  },
+  {
+   "fieldname": "last_sent_at",
+   "fieldtype": "Datetime",
+   "label": "Last Sent At",
    "read_only": 1
   }
  ],

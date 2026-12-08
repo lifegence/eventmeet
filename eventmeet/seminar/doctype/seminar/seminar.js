@@ -40,6 +40,9 @@ frappe.ui.form.on("Seminar", {
 			frm.set_intro(__("The Zoom session is created automatically when the status is set to Open."));
 		}
 		frm.add_custom_button(__("Preview"), () => preview_emails(frm), __("Emails"));
+		if (frm.doc.publish_recording && frm.doc.recording_url) {
+			frm.add_custom_button(__("Send Recording"), () => send_recording(frm), __("Emails"));
+		}
 		load_registrations(frm);
 	},
 	...Object.fromEntries(HELP_FIELDS.map((field) => [field, (frm) => render_help(frm)])),
@@ -257,4 +260,70 @@ function preview_emails(frm) {
 		});
 	dialog.show();
 	show("confirmation");
+}
+
+// Seminar > Emails > Send Recording: a personal viewing page to the confirmed registrants.
+function send_recording(frm) {
+	frappe.call({
+		method: "eventmeet.api.staff.recording_registrant_counts",
+		args: { seminar: frm.doc.name },
+		callback: ({ message: counts }) => {
+			const label = (key, text) =>
+				__("{0} ({1} people, {2} already sent)", [text, counts[key].total, counts[key].sent]);
+			const dialog = new frappe.ui.Dialog({
+				title: __("Send Recording"),
+				fields: [
+					{
+						fieldname: "audience",
+						fieldtype: "Select",
+						label: __("Send to"),
+						reqd: 1,
+						default: "attended",
+						options: [
+							{ value: "attended", label: label("attended", __("Attended")) },
+							{ value: "absent", label: label("absent", __("Did not attend")) },
+							{ value: "all", label: label("all", __("All confirmed registrants")) },
+						],
+					},
+					{
+						fieldname: "resend",
+						fieldtype: "Check",
+						label: __("Also send again to those who already received it"),
+					},
+					{
+						fieldname: "note",
+						fieldtype: "HTML",
+						options: `<p class="text-muted small">${__(
+							"Each person receives a personal viewing page by email (no form to fill in). They are listed under Recording Requests with their views. Emails go out within a few minutes."
+						)}</p>`,
+					},
+				],
+				primary_action_label: __("Send"),
+				primary_action(values) {
+					const target = counts[values.audience];
+					const n = values.resend ? target.total : target.total - target.sent;
+					if (!n) {
+						frappe.msgprint(__("Everyone in this group has already received the recording."));
+						return;
+					}
+					frappe.confirm(__("Send the recording to {0} people?", [n]), () => {
+						frappe.call({
+							method: "eventmeet.api.staff.send_recording_to_registrants",
+							type: "POST",
+							args: { seminar: frm.doc.name, audience: values.audience, resend: values.resend ? 1 : 0 },
+							freeze: true,
+							callback: ({ message }) => {
+								dialog.hide();
+								frappe.msgprint(
+									__("Sent to {0} people ({1} skipped: already received).", [message.sent, message.skipped])
+								);
+								frm.reload_doc();
+							},
+						});
+					});
+				},
+			});
+			dialog.show();
+		},
+	});
 }
