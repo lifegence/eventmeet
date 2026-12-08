@@ -59,7 +59,11 @@
   "published",
   "route",
   "feedback_enabled",
-  "feedback_form_url"
+  "feedback_form_url",
+  "recording_section",
+  "recording_url",
+  "publish_recording",
+  "recording_duration"
  ],
  "fields": [
   {
@@ -283,6 +287,31 @@
    "fieldname": "feedback_form_url",
    "fieldtype": "Small Text",
    "label": "External Survey Form URL"
+  },
+  {
+   "fieldname": "recording_section",
+   "fieldtype": "Section Break",
+   "label": "Recording"
+  },
+  {
+   "description": "Link to the recording (e.g. a YouTube video). Shown in the public seminar feed after the seminar ends, when \"Show Recording in the Archive\" is checked.",
+   "fieldname": "recording_url",
+   "fieldtype": "Small Text",
+   "label": "Recording URL"
+  },
+  {
+   "default": "0",
+   "depends_on": "recording_url",
+   "fieldname": "publish_recording",
+   "fieldtype": "Check",
+   "label": "Show Recording in the Archive"
+  },
+  {
+   "depends_on": "recording_url",
+   "description": "Optional, for example \"45 min\".",
+   "fieldname": "recording_duration",
+   "fieldtype": "Data",
+   "label": "Recording Length"
   },
   {
    "fieldname": "registration_form_section",

@@ -4,7 +4,7 @@ import frappe
 from frappe import _
 from frappe.rate_limiter import rate_limit
 
-from eventmeet.services import registration
+from eventmeet.services import feed, registration
 
 
 @frappe.whitelist(allow_guest=True, methods=["POST"])
@@ -63,3 +63,10 @@ def submit_feedback(
 ):
 	registration.submit_feedback(token, rating, comments, would_recommend)
 	return {"ok": True}
+
+
+@frappe.whitelist(allow_guest=True, methods=["GET"])
+@rate_limit(limit=120, seconds=10 * 60)
+def seminar_feed():
+	"""Upcoming seminars and the recording archive, for another website (see services/feed.py)."""
+	return feed.get()

@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.6.0 - 2026-12-08
+
+### Added
+
+- Public seminar feed `GET /api/method/eventmeet.api.public.seminar_feed` (guest, read-only, rate-limited) for
+  another website such as the company site. It returns the upcoming published seminars (as on `/seminars`, with
+  page URL, whether registration is open and the seat label the display mode allows) and an archive of ended
+  seminars whose recording is published. Nothing about registrants, hosts or join links is included. Cached for
+  60 seconds and cleared when a seminar changes.
+- Recording fields on the seminar ("Website" > "Recording"): Recording URL, Show Recording in the Archive and
+  Recording Length.
+
 ## 0.5.3 - 2026-11-25
 
 ### Added

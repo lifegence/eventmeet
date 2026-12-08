@@ -68,6 +68,11 @@ class Seminar(WebsiteGenerator):
 		self.own_join_url = (self.own_join_url or "").strip()
 		if self.own_join_url and not self.own_join_url.lower().startswith(("https://", "http://")):
 			frappe.throw(_("Own Join URL must start with https:// or http://."))
+		self.recording_url = (self.recording_url or "").strip()
+		if self.recording_url and not self.recording_url.lower().startswith(("https://", "http://")):
+			frappe.throw(_("Recording URL must start with https:// or http://."))
+		if not self.recording_url:
+			self.publish_recording = 0
 		self.feedback_form_url = (self.feedback_form_url or "").strip()
 		if self.feedback_form_url and not self.feedback_form_url.lower().startswith(("https://", "http://")):
 			frappe.throw(_("External Survey Form URL must start with https:// or http://."))
@@ -219,8 +224,32 @@ class Seminar(WebsiteGenerator):
 		return render_preview(self.name, kind)
 
 	# ----------------------------------------------------------------- website
+	def ticket_availability(self, settings=None) -> list[dict]:
+		"""Each enabled ticket type with what the public may see of its seats (see services/seats.py).
+
+		Only the number the display mode allows is returned, so the page source and the public feed
+		never carry a hidden seat count.
+		"""
+		from eventmeet.services.registration import count_active
+
+		settings = settings or frappe.get_cached_doc("Seminar Settings")
+		seminar_left = None
+		if cint(self.capacity):
+			seminar_left = max(cint(self.capacity) - count_active(self.name), 0)
+		tickets = []
+		for ticket in self.ticket_types:
+			if not ticket.enabled:
+				continue
+			left = seminar_left
+			if cint(ticket.capacity):
+				ticket_left = max(cint(ticket.capacity) - count_active(self.name, ticket.ticket_name), 0)
+				left = ticket_left if left is None else min(left, ticket_left)
+			mode, threshold = seats.resolve(settings, self, ticket)
+			tickets.append({"ticket": ticket, **seats.availability(left, mode, threshold)})
+		return tickets
+
 	def get_context(self, context):
-		from eventmeet.services.registration import count_active, interest_options
+		from eventmeet.services.registration import interest_options
 
 		context.no_cache = 1
 		context.show_sidebar = False
@@ -242,20 +271,7 @@ class Seminar(WebsiteGenerator):
 		}
 
 		settings = frappe.get_cached_doc("Seminar Settings")
-		seminar_left = None
-		if cint(self.capacity):
-			seminar_left = max(cint(self.capacity) - count_active(self.name), 0)
-		tickets = []
-		for ticket in self.ticket_types:
-			if not ticket.enabled:
-				continue
-			left = seminar_left
-			if cint(ticket.capacity):
-				ticket_left = max(cint(ticket.capacity) - count_active(self.name, ticket.ticket_name), 0)
-				left = ticket_left if left is None else min(left, ticket_left)
-			mode, threshold = seats.resolve(settings, self, ticket)
-			# Only the number the display mode allows reaches the template (and the page source).
-			tickets.append({"ticket": ticket, **seats.availability(left, mode, threshold)})
+		tickets = self.ticket_availability(settings)
 		context.tickets = tickets
 
 		context.registration_block_reason = self.get_registration_block_reason()
