@@ -532,3 +532,10 @@ How the seminar page shows the seats left for this ticket. Empty = the seminar's
 Threshold mode: the number is shown once the seats left fall to this value.,しきい値モードで、残席がこの数以下になると残席数を表示します。
 Threshold mode: the number is shown once the seats left fall to this value. Empty or 0 = the value in Seminar Settings.,しきい値モードで、残席がこの数以下になると残席数を表示します。空欄または0＝セミナー設定の値に従います。
 Threshold mode: the number is shown once the seats left fall to this value. Empty or 0 = the seminar's value.,しきい値モードで、残席がこの数以下になると残席数を表示します。空欄または0＝セミナーの値に従います。
+Recording,録画
+Recording URL,録画の URL
+Show Recording in the Archive,アーカイブに録画を表示する
+Recording Length,録画の長さ
+"Optional, for example ""45 min"".",任意。例：「45 分」
+"Link to the recording (e.g. a YouTube video). Shown in the public seminar feed after the seminar ends, when ""Show Recording in the Archive"" is checked.",録画へのリンク（YouTube など）。「アーカイブに録画を表示する」にチェックを入れると、セミナー終了後に公開フィードのアーカイブに表示されます。
+Recording URL must start with https:// or http://.,録画の URL は https:// または http:// で始めてください。

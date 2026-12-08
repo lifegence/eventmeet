@@ -31,6 +31,10 @@ doc_events = {
 	"ToDo": {
 		"on_update": "eventmeet.services.todo_sync.on_todo_update",
 	},
+	"Seminar": {
+		"on_update": "eventmeet.services.feed.clear_cache",
+		"on_trash": "eventmeet.services.feed.clear_cache",
+	},
 }
 
 scheduler_events = {
