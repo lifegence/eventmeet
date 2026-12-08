@@ -1,0 +1,71 @@
+{% extends "eventmeet/templates/eventmeet/layout.html" %}
+{#- Seminar recording (/seminar-recording). Context: mode ("request" or "view"), seminar (or None),
+    request (view mode, or None), embed_url, recording_url, privacy_consent, marketing_opt_in.
+    The page script submits the form with id "ls-recording-form" (fields attendee_name, email, company,
+    department, job_title, privacy_consent, marketing_opt_in, website) and then shows "ls-recording-done";
+    keep these ids when you override em_form. -#}
+
+{% block em_content %}
+	{% if mode == "view" %}
+		{% block em_view %}
+		{% if not request %}
+		<h1 class="ls-title">{{ _("Seminar Recording") }}</h1>
+		<div class="ls-box">{{ _("The link is invalid or the recording is no longer available.") }}</div>
+		{% else %}
+		<h1 class="ls-title">{{ seminar.title | e }}</h1>
+		{% if embed_url %}
+		<div style="position: relative; padding-top: 56.25%; margin: 16px 0; border-radius: 8px; overflow: hidden; background: #000">
+			<iframe src="{{ embed_url | e }}" title="{{ seminar.title | e }}" style="position: absolute; inset: 0; width: 100%; height: 100%; border: 0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+		</div>
+		{% else %}
+		<div class="ls-box">
+			<a class="btn btn-primary" href="{{ recording_url | e }}" target="_blank" rel="noopener noreferrer">{{ _("Watch the recording") }}</a>
+		</div>
+		{% endif %}
+		{% if seminar.summary %}<p>{{ seminar.summary | e }}</p>{% endif %}
+		<p class="ls-muted">{{ _("This page is for you. Please do not share the link.") }}</p>
+		{% endif %}
+		{% endblock %}
+	{% else %}
+		{% block em_form %}
+		{% if not seminar %}
+		<h1 class="ls-title">{{ _("Seminar Recording") }}</h1>
+		<div class="ls-box">{{ _("This recording is not available.") }}</div>
+		{% else %}
+		<p class="ls-muted">{{ _("Recording") }}{% if seminar.recording_duration %} · {{ seminar.recording_duration | e }}{% endif %}</p>
+		<h1 class="ls-title">{{ seminar.title | e }}</h1>
+		{% if seminar.summary %}<p>{{ seminar.summary | e }}</p>{% endif %}
+		<p>{{ _("Fill in the form and we will email you a link to the recording.") }}</p>
+		<form class="ls-form ls-box" id="ls-recording-form">
+			<label for="ls-name">{{ _("Name") }} <span class="ls-required">{{ _("Required") }}</span></label>
+			<input class="form-control" id="ls-name" name="attendee_name" maxlength="140" required autocomplete="name">
+			<label for="ls-company">{{ _("Company") }}{% if seminar.require_company %} <span class="ls-required">{{ _("Required") }}</span>{% endif %}</label>
+			<input class="form-control" id="ls-company" name="company" maxlength="140" autocomplete="organization"{% if seminar.require_company %} required{% endif %}>
+			<label for="ls-email">{{ _("Email") }} <span class="ls-required">{{ _("Required") }}</span></label>
+			<input class="form-control" id="ls-email" name="email" type="email" maxlength="140" required autocomplete="email">
+			{% if seminar.ask_department %}
+			<label for="ls-department">{{ _("Department") }}</label>
+			<input class="form-control" id="ls-department" name="department" maxlength="140">
+			<label for="ls-job-title">{{ _("Job Title") }}</label>
+			<input class="form-control" id="ls-job-title" name="job_title" maxlength="140" autocomplete="organization-title">
+			{% endif %}
+			{% if privacy_consent.required %}
+			<label class="ls-check"><input type="checkbox" name="privacy_consent" value="1" required>
+				{{ privacy_consent.label | e }}{% if privacy_consent.url %} (<a href="{{ privacy_consent.url | e }}" target="_blank" rel="noopener">{{ _("Privacy Policy") }}</a>){% endif %}
+				<span class="ls-required">{{ _("Required") }}</span></label>
+			{% endif %}
+			{% if marketing_opt_in.ask %}
+			<label class="ls-check"><input type="checkbox" name="marketing_opt_in" value="1"> {{ marketing_opt_in.label | e }}</label>
+			{% endif %}
+			<div class="ls-honeypot" aria-hidden="true">
+				<label for="ls-website">Website</label>
+				<input id="ls-website" name="website" tabindex="-1" autocomplete="off">
+			</div>
+			<button class="btn btn-primary" style="margin-top: 16px" type="submit">{{ _("Request the recording") }}</button>
+			<p class="ls-muted" id="ls-recording-message" role="status"></p>
+		</form>
+		<div class="ls-box" id="ls-recording-done" style="display: none">{{ _("Thank you. We have sent a link to the recording to your email address.") }}</div>
+		{% endif %}
+		{% endblock %}
+	{% endif %}
+{% endblock %}

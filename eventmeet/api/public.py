@@ -4,7 +4,7 @@ import frappe
 from frappe import _
 from frappe.rate_limiter import rate_limit
 
-from eventmeet.services import feed, registration
+from eventmeet.services import feed, recording, registration
 
 
 @frappe.whitelist(allow_guest=True, methods=["POST"])
@@ -70,3 +70,45 @@ def submit_feedback(
 def seminar_feed():
 	"""Upcoming seminars and the recording archive, for another website (see services/feed.py)."""
 	return feed.get()
+
+
+@frappe.whitelist(allow_guest=True, methods=["POST"])
+@rate_limit(limit=10, seconds=10 * 60)
+def request_recording(
+	seminar: str,
+	attendee_name: str,
+	email: str,
+	company: str | None = None,
+	website: str | None = None,
+	utm_source: str | None = None,
+	utm_medium: str | None = None,
+	utm_campaign: str | None = None,
+	utm_term: str | None = None,
+	utm_content: str | None = None,
+	referrer: str | None = None,
+	department: str | None = None,
+	job_title: str | None = None,
+	privacy_consent: str | int | None = None,
+	marketing_opt_in: str | int | None = None,
+):
+	"""Request access to a recording that requires a request; the viewing page is emailed."""
+	if website:
+		# Honeypot field that is hidden from humans.
+		frappe.throw(_("The request could not be completed."))
+	tracking = {
+		"utm_source": utm_source,
+		"utm_medium": utm_medium,
+		"utm_campaign": utm_campaign,
+		"utm_term": utm_term,
+		"utm_content": utm_content,
+		"referrer": referrer,
+	}
+	answers = {
+		"department": department,
+		"job_title": job_title,
+		"privacy_consent": privacy_consent,
+		"marketing_opt_in": marketing_opt_in,
+	}
+	return recording.create_request(
+		seminar, attendee_name, email, company, tracking=tracking, answers=answers
+	)

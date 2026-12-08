@@ -340,7 +340,10 @@ class TestRegistrationOverview(SeminarTestCase):
 	def test_dashboard_links_registrations_and_feedback(self):
 		data = frappe.get_meta("Seminar").get_dashboard_data()
 		self.assertEqual(data.fieldname, "seminar")
-		self.assertEqual(data.transactions[0]["items"], ["Seminar Registration", "Seminar Feedback"])
+		self.assertEqual(
+			data.transactions[0]["items"],
+			["Seminar Registration", "Seminar Feedback", "Seminar Recording Request"],
+		)
 
 
 class TestRegistrationSource(SeminarTestCase):

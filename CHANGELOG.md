@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.7.0 - 2026-12-08
+
+### Added
+
+- Recording access per seminar ("Website" > "Recording" > "Recording Access"): **Public** (the public feed carries the
+  recording link, so a website can show a Watch button) or **Registration Required** (default; for unlisted videos).
+  For Registration Required, the link is never published: visitors fill in the request form at
+  `/seminar-recording?seminar=<name>` and receive a personal viewing page `/seminar-recording?token=<token>` by email
+  (YouTube links are embedded with youtube-nocookie). Asking again resends the same page.
+- Seminar Recording Request: who asked (name, company, email, optional department / job title, consent, opt-in),
+  where they came from (UTM / referrer) and when they watched (views, first / last viewed). Listed under the
+  seminar's Attendees. Created only from the request form.
+- Guest endpoint `eventmeet.api.public.request_recording` (POST, rate-limited, honeypot).
+
+### Changed
+
+- Public seminar feed, archive items: `recording_access` is `public` (with `recording_url`) or `request` (with
+  `request_url`, without the recording link).
+
 ## 0.6.0 - 2026-12-08
 
 ### Added

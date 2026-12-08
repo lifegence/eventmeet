@@ -539,3 +539,26 @@ Recording Length,録画の長さ
 "Optional, for example ""45 min"".",任意。例：「45 分」
 "Link to the recording (e.g. a YouTube video). Shown in the public seminar feed after the seminar ends, when ""Show Recording in the Archive"" is checked.",録画へのリンク（YouTube など）。「アーカイブに録画を表示する」にチェックを入れると、セミナー終了後に公開フィードのアーカイブに表示されます。
 Recording URL must start with https:// or http://.,録画の URL は https:// または http:// で始めてください。
+Recording Access,録画の公開方法
+Public,公開
+Public: the website shows a Watch button with the recording link. Registration Required: visitors request access and receive a personal viewing page by email (use for unlisted videos); the link is not published.,公開：Web サイトに録画のリンクと「録画を見る」ボタンを出します。申込制：視聴の申込を受け、申込者ごとの視聴ページをメールで送ります（YouTube の限定公開などに使います）。録画のリンクは公開しません。
+Seminar Recording Request,録画の視聴申込
+Requests to watch a seminar recording. Created only from the public request form; the requester receives a personal viewing link.,セミナー録画の視聴申込。公開の申込フォームからだけ作られ、申込者には本人用の視聴ページが届きます。
+Viewing,視聴
+Views,視聴回数
+First Viewed At,初回視聴日時
+Last Viewed At,最終視聴日時
+Access Token,アクセストークン
+Marketing Opt-in,案内メールの受け取り
+This recording is not available.,この録画はご覧いただけません。
+Recording: {0},録画のご案内：{0}
+Thank you for your interest in {0}. You can watch the recording on the following page.,{0} にご関心をお寄せいただき、ありがとうございます。以下のページから録画をご覧いただけます。
+Watch the recording,録画を見る
+This link is for you. Please do not share it.,このリンクはご本人専用です。共有はご遠慮ください。
+Seminar Recording,セミナー録画
+The link is invalid or the recording is no longer available.,リンクが無効か、録画の公開が終了しています。
+This page is for you. Please do not share the link.,このページはご本人専用です。リンクの共有はご遠慮ください。
+Fill in the form and we will email you a link to the recording.,以下のフォームにご記入いただくと、録画の視聴ページをメールでお送りします。
+Request the recording,録画の視聴を申し込む
+Thank you. We have sent a link to the recording to your email address.,お申し込みありがとうございます。録画の視聴ページをメールでお送りしました。
+The request could not be completed.,お申し込みを完了できませんでした。

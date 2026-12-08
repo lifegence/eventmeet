@@ -63,6 +63,7 @@
   "recording_section",
   "recording_url",
   "publish_recording",
+  "recording_access",
   "recording_duration"
  ],
  "fields": [
@@ -305,6 +306,15 @@
    "fieldname": "publish_recording",
    "fieldtype": "Check",
    "label": "Show Recording in the Archive"
+  },
+  {
+   "default": "Registration Required",
+   "depends_on": "publish_recording",
+   "description": "Public: the website shows a Watch button with the recording link. Registration Required: visitors request access and receive a personal viewing page by email (use for unlisted videos); the link is not published.",
+   "fieldname": "recording_access",
+   "fieldtype": "Select",
+   "label": "Recording Access",
+   "options": "Registration Required\nPublic"
   },
   {
    "depends_on": "recording_url",

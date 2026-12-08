@@ -17,6 +17,7 @@ TEMPLATES = {
 	"seminar_detail": "eventmeet/templates/eventmeet/seminar_detail.html",
 	"registration": "eventmeet/templates/eventmeet/registration.html",
 	"feedback": "eventmeet/templates/eventmeet/feedback.html",
+	"recording": "eventmeet/templates/eventmeet/recording.html",
 }
 DESIGNS = ("Standard", "Corporate", "Friendly", "Minimal", "Custom")
 

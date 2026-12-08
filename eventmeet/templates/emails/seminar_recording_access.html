@@ -1,0 +1,9 @@
+{% extends "templates/emails/_layout.html" %}
+{% from "templates/emails/_macros.html" import button %}
+{% block label %}{{ _("Recording") }}{% endblock %}
+{% block content %}
+<p style="margin: 0 0 12px;">{{ _("Dear {0},").format(request.attendee_name | e) }}</p>
+<p style="margin: 0 0 20px;">{{ _("Thank you for your interest in {0}. You can watch the recording on the following page.").format(seminar.title | e) }}{% if recording_duration %} ({{ recording_duration | e }}){% endif %}</p>
+{{ button(viewing_url, _("Watch the recording"), brand.accent) }}
+<p style="margin: 20px 0 0; font-size: 13px; color: #6b7280;">{{ _("This link is for you. Please do not share it.") }}</p>
+{% endblock %}

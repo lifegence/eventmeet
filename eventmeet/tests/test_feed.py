@@ -89,7 +89,10 @@ class TestSeminarFeed(SeminarTestCase):
 
 	def test_archive_needs_ended_seminar_and_published_recording(self):
 		shown = past_seminar(
-			recording_url="https://youtu.be/abc", publish_recording=1, recording_duration="45 min"
+			recording_url="https://youtu.be/abc",
+			publish_recording=1,
+			recording_duration="45 min",
+			recording_access="Public",
 		)
 		not_published = past_seminar(recording_url="https://youtu.be/def", publish_recording=0)
 		no_url = past_seminar()
